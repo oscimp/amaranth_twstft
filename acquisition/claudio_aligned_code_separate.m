@@ -5,8 +5,9 @@ format long
 
 % graphics_toolkit('gnuplot')
 global temps freq fcode code fs Nint codesic fcodesic pinvy possic oldpossic codesictmp sic % save time by avoiding unnecessary fixed parameter arguments
-fs=5e6;
-Nint=1;
+fs=10e6;
+fcode=2.5e6;
+Nint=0;
 OP=getenv('OP')
 remote=getenv('remote')
 ranging=getenv('ranging')
@@ -90,9 +91,9 @@ else
 end 
 
 if ((ranging==0)&&(remote==0))
-df_threshold=200;
+df_threshold=2000;  % for 10 MS/s (was 200 for 5 MS/s)
 else
-df_threshold=20;
+df_threshold=200;   % for 10 MS/s (was 20 for 5 MS/s)
 end
 
 function k=search_df(d,k,df_threshold)
@@ -276,7 +277,7 @@ end
   if ((exist(nomout)==0)&&(exist(nomoutgz)==0)&&(dirlist(dirnum).bytes>fs*2*ls*2))
     f=fopen([codelocation,'/',nomin]);
     code=fread(f,inf,'int8');
-    code=repelems(code,[[1:length(code)] ; ones(1,length(code))*2]); % interpolate
+    code=repelems(code,[[1:length(code)] ; ones(1,length(code))*round(fs/fcode)]); % interpolate
     code=2*code-1;  % +1/-1
     fcode=fft(code');
     fclose(f);
@@ -284,7 +285,7 @@ end
 if (sic==1)
     f=fopen([codelocation,'/',nominsic]);
     codesic=fread(f,inf,'int8');
-    codesic=repelems(codesic,[[1:length(codesic)] ; ones(1,length(codesic))*2]); % interpolate
+    codesic=repelems(codesic,[[1:length(codesic)] ; ones(1,length(codesic))*round(fs/fcode)]); % interpolate
     codesic=2*codesic-1;  % +1/-1
     fclose(f);
 end

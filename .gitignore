@@ -133,3 +133,5 @@ dmypy.json
 *.gtkw
 *.swo
 *.jou
+
+*.bak
