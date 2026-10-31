@@ -6,7 +6,7 @@ format long
 % graphics_toolkit('gnuplot')
 global temps freq fcode code fs Nint codesic fcodesic pinvy possic oldpossic codesictmp sic % save time by avoiding unnecessary fixed parameter arguments
 fs=10e6;
-fcode=2.5e6;
+fcoder=2.5e6;
 Nint=0;
 OP=getenv('OP')
 remote=getenv('remote')
@@ -277,7 +277,7 @@ end
   if ((exist(nomout)==0)&&(exist(nomoutgz)==0)&&(dirlist(dirnum).bytes>fs*2*ls*2))
     f=fopen([codelocation,'/',nomin]);
     code=fread(f,inf,'int8');
-    code=repelems(code,[[1:length(code)] ; ones(1,length(code))*round(fs/fcode)]); % interpolate
+    code=repelems(code,[[1:length(code)] ; ones(1,length(code))*round(fs/fcoder)]); % interpolate
     code=2*code-1;  % +1/-1
     fcode=fft(code');
     fclose(f);
