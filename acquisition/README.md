@@ -22,6 +22,8 @@ When updating to a new environment, make sure to
 * update the reference and surveillance channels (``channel=1`` or ``channel=2``)
 * update the working directory at the end of the Octave script when moving the processed files
 * update the broadcast code in ``getinterrupt.py``
+* update the number of stations participating in the link to determine when to move the
+binary file to the ``done`` subdirectory
 
 When changing scheduled times, make sure the ``get_interrupt.py`` Python
 script polling the 1-PPS to determine when to start broadcasting with respect 

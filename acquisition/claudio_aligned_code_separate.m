@@ -14,11 +14,10 @@ ranging=getenv('ranging')
 sic=getenv('sic');
 datalocation=getenv('processing_dir')
 codelocation=getenv('codelocation')
-channel=getenv('channel')
+remotechannel=getenv('remotechannel')
 codenum=getenv('codenum')  % loop through all codes
-codesicnum=getenv('codesicnum')  % loop through all codes
 fcenter=getenv('fcenter') 
-ls=0.4;   % 260907 : 2 -> 0.4
+ls=1;   % 260907 : 2 -> 0.4
 affiche=0;
 
 if (isempty(codelocation))  
@@ -26,7 +25,7 @@ if (isempty(codelocation))
    codelocation='/home/jmfriedt/codes/';
 end
 if (isempty(OP)) 
-   OP=0;
+   OP=1;
    printf("missing OP %d\n",OP);
 else
    OP=str2num(OP);
@@ -40,12 +39,6 @@ if (isempty(codenum))
    printf("missing codenum %d\n",codenum);
 else
    codenum=str2num(codenum);
-end 
-if (isempty(codesicnum)) 
-   codesicnum=1;
-   printf("missing codesicnum %d\n",codesicnum);
-else
-   codesicnum=str2num(codesicnum);
 end 
 if (isempty(sic)) 
    sic=0;
@@ -65,15 +58,15 @@ if (isempty(remote))
 else 
    remote=str2num(remote);
 end 
-if (isempty(channel)) 
+if (isempty(remotechannel)) 
    if ((remote==0)&&(ranging==0))
-      channel=2; % lo = 2 ; re = 1
+      remotechannel=2; % lo = 2 ; re = 1
    else
-      channel=1; % lo = 2 ; re = 1
+      remotechannel=1; % lo = 2 ; re = 1
    end
-   printf("missing channel %d\n",channel);
+   printf("missing remotechannel %d\n",remotechannel);
 else
-   channel=str2num(channel);
+   remotechannel=str2num(remotechannel);
 end 
 if (isempty(fcenter)) 
    if (OP==1)   % case remote
@@ -91,9 +84,9 @@ else
 end 
 
 if ((ranging==0)&&(remote==0))
-df_threshold=2000;  % for 10 MS/s (was 200 for 5 MS/s)
+df_threshold=2000;
 else
-df_threshold=200;   % for 10 MS/s (was 20 for 5 MS/s)
+df_threshold=200;
 end
 
 function k=search_df(d,k,df_threshold)
@@ -248,19 +241,19 @@ if (sic==1)
 	end
 %%% end SIC
 else
-    indicesic=0; correctionsic=0; SNRsicr=0;SNRsici=0; 
+indicesic=0; correctionsic=0; SNRsicr=0;SNRsici=0; 
 end
 	cm=cm+1;
       end
 end
 
-dirlist=dir([datalocation,'/*_',num2str(channel),'.bin']);
+dirlist=dir([datalocation,'/*_',num2str(remotechannel),'.bin']);
 dirbit=dir([codelocation,'/n*.bin']);
 oldpossic=0;
 for dirnum=1:length(dirlist)
-  nomin=dirbit(codenum).name
+  nomin=dirbit(codenum).name  % LTFB=odd OP=even
 if (sic==1)
-  nominsic=dirbit(codesicnum).name
+  nominsic=dirbit(mod(OP+remote+ranging*2+1,2)+1).name  % LTFB=odd OP=even
 end
   % OP=1, remote=0 or OP=0, remote=1 => even ; OP=0, remote=0 or OP=1, remote=1 => odd
   nom=strrep(dirlist(dirnum).name,'.bin','.mat');
@@ -330,8 +323,8 @@ end
            d=d(1:2:end)+j*d(2:2:end);
 	 end
 #        else                  % vvv 0.5 Hz accuracy
-#           d2=fftshift(abs(fft(d(3-channel:2:end).^2))); % adjust for local channel vs remote
-#           d=[dold ; d(3-channel:2:end)];                % adjust for local channel vs remote
+#           d2=fftshift(abs(fft(d(3-remotechannel:2:end).^2))); % adjust for local channel vs remote
+#           d=[dold ; d(3-remotechannel:2:end)];                % adjust for local channel vs remote
 #        end
 
 if (df_found==1)
@@ -376,14 +369,14 @@ end
     until ((longueur<length(fcode)*2*ls) || (isnan(kbon)==1) || (kbon==0));  % ls s
     fclose(f)
     if (isnan(kbon)==0)
-      eval(['save -mat ',nomout,' corr* df indic* SNR* code puissan* xval* moved*']);
+      eval(['save -mat ',nomout,' corr* df indic* SNR* code puissan* xval* moved* fs']);
     end
-    clear corr* df indic* p SNR* puissa* xval*
+    clear corr* df indic* p SNR* puissa* xval* code
   else
     printf("%s already done\n",nomout);
   end
-  ddir=dir(['code*',nom(1:end-6),'*']);
-  if (length(ddir)>=3)
+  ddir=dir(['code*',nom(1:18),'*']);
+  if (length(ddir)>=4)   % loopback, ranging, remote OP, remote LTFB
     eval(['system(''mv ',datalocation,dirlist(dirnum).name,' /data/donetw/'')']);
   end
 end
